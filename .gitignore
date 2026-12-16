@@ -1,0 +1,3 @@
+# nada para ignorar além de arquivos locais
+.env
+*.log

@@ -1,0 +1,34 @@
+# Banco do Módulo de Eventos sozinho (para estudar o SQL, DBeaver, pgAdmin...).
+# Na primeira vez que o volume é criado, o PostgreSQL roda os arquivos de
+# sql/ em ordem alfabética: 01-ddl.sql (tabelas) e 02-dml.sql (carga).
+#
+#   docker compose up -d
+#   psql postgresql://postgres:postgres@localhost:5433/db_eventos
+#
+# Porta 5433 para não brigar com o banco do backend-eventos (5432).
+# Para recriar do zero:  docker compose down -v && docker compose up -d
+services:
+  eventos-db-sql:
+    image: postgres:18-alpine
+    container_name: eventos-db-sql
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: db_eventos
+      TZ: America/Fortaleza
+      PGTZ: America/Fortaleza
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./sql/01-ddl.sql:/docker-entrypoint-initdb.d/01-ddl.sql:ro
+      - ./sql/02-dml.sql:/docker-entrypoint-initdb.d/02-dml.sql:ro
+      # PostgreSQL 18: os dados ficam em /var/lib/postgresql (não mais em .../data)
+      - eventos_db_sql:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d db_eventos"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  eventos_db_sql:
